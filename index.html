@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Cloud — ระบบทะเบียนพรรณไม้ (Admin Portal & Login)</title>
+
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- โหลดฟอนต์ภาษาไทยและละติน Noto Sans Thai + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Noto Sans Thai', 'sans-serif'],
+            thai: ['Noto Sans Thai', 'Plus Jakarta Sans', 'sans-serif']
+          },
+          colors: {
+            botanical: {
+              cream: '#F7FAF8',
+              mint: '#F0FDF4',
+              soft: '#DCFCE7',
+              deep: '#14532D',
+              mid: '#166534',
+              bright: '#15803D'
+            }
+          },
+          boxShadow: {
+            'soft': '0 6px 24px -4px rgba(20, 83, 45, 0.08), 0 2px 6px -1px rgba(20, 83, 45, 0.04)',
+            'login': '0 20px 45px -12px rgba(20, 83, 45, 0.14), 0 4px 14px -4px rgba(20, 83, 45, 0.06)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+      background-color: #F7FAF8;
+      background-image:
+        radial-gradient(at 8% 12%, rgba(21, 128, 61, 0.10) 0px, transparent 48%),
+        radial-gradient(at 92% 14%, rgba(20, 83, 45, 0.08) 0px, transparent 52%),
+        radial-gradient(at 52% 98%, rgba(187, 247, 208, 0.45) 0px, transparent 55%);
+      min-height: 100vh;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .plant-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .plant-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -6px rgba(20, 83, 45, 0.13), 0 4px 10px -2px rgba(20, 83, 45, 0.06);
+      border-color: #86efac;
+    }
+    .plant-card:hover .plant-img {
+      transform: scale(1.05);
+    }
+    .plant-img {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-green-200 selection:text-green-950">
+
+  <!-- =====================================================================
+       หน้าเข้าสู่ระบบแอดมิน (Admin Login Screen)
+       ===================================================================== -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-green-900/10 shadow-login overflow-hidden animate-fade-up">
+
+      <!-- แผงซ้าย: Botanical Luxury Brand Showcase -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-[#14532D] via-[#166534] to-[#15803D] text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-16 -right-16 w-52 h-52 rounded-full bg-white/10 blur-xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-16 w-64 h-64 rounded-full bg-emerald-300/15 blur-2xl"></div>
+
+        <div class="relative z-10 space-y-6">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-md shrink-0">
+              <svg class="w-7 h-7 text-green-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22v-7" />
+                <path d="M12 15c0-4.5-3.5-8-8-8 0 4.5 3.5 8 8 8z" fill="currentColor" fill-opacity="0.25" />
+                <path d="M12 12c0-4 3.5-7.5 8-7.5 0 4-3.5 7.5-8 7.5z" fill="currentColor" fill-opacity="0.25" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xl font-bold tracking-tight leading-none">Plant Cloud</p>
+              <p class="text-xs text-green-100/90 mt-1 font-thai">Plant Cloud Admin Portal</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-green-50 text-xs font-medium border border-white/15">
+              <span>🌿</span>
+              <span>ระบบทะเบียนพรรณไม้</span>
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-bold leading-snug">
+              เข้าสู่ระบบจัดการทะเบียนพรรณไม้
+            </h1>
+            <p class="text-sm text-green-100/85 leading-relaxed font-thai">
+              บริหารจัดการข้อมูลพรรณไม้ สถานที่ปลูก รูปภาพ และรายละเอียดพฤกษศาสตร์อย่างเป็นระบบในที่เดียว
+            </p>
+          </div>
+        </div>
+
+        <div class="relative z-10 mt-8 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-green-100">ข้อมูลแอดมินตัวอย่าง (Demo)</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] bg-emerald-400/20 text-green-50 font-medium">พร้อมใช้งาน</span>
+          </div>
+          <div class="text-xs space-y-1 text-green-50/95 font-thai">
+            <p><span class="text-green-200">ชื่อผู้ใช้ / อีเมล:</span> <strong class="font-semibold">admin@plantcloud.th</strong> หรือ <strong class="font-semibold">admin</strong></p>
+            <p><span class="text-green-200">รหัสผ่าน:</span> <strong class="font-semibold">Plant@2026</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- แผงขวา: ฟอร์มเข้าสู่ระบบแอดมิน -->
+      <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="max-w-md w-full mx-auto space-y-6">
+          <div>
+            <p class="text-xs font-semibold text-[#15803D] uppercase tracking-wider">Administrator Sign In</p>
+            <h2 class="text-2xl font-bold text-slate-900 mt-1">เข้าสู่ระบบแอดมิน</h2>
+            <p class="text-sm text-slate-500 mt-1 font-thai">กรอกบัญชีผู้ดูแลระบบเพื่อเข้าถึงหน้าแดชบอร์ดทะเบียนพรรณไม้</p>
+          </div>
+
+          <form id="loginForm" class="space-y-4" novalidate>
+            <div>
+              <label for="loginIdentifier" class="block text-sm font-medium text-slate-700 mb-1.5 font-thai">
+                อีเมลหรือชื่อผู้ใช้งานแอดมิน <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                  <svg class="w-4 h-4 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="loginIdentifier"
+                  name="loginIdentifier"
+                  autocomplete="username"
+                  placeholder="admin@plantcloud.th หรือ admin"
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-[#F7FAF8] text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1.5 font-thai">
+                รหัสผ่าน <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none">
+                  <svg class="w-4 h-4 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
+                <input
+                  type="password"
+                  id="loginPassword"
+                  name="loginPassword"
+                  autocomplete="current-password"
+                  placeholder="กรอกรหัสผ่านแอดมิน"
+                  class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 bg-[#F7FAF8] text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+                />
+                <button
+                  type="button"
+                  id="togglePasswordBtn"
+                  aria-label="สลับการแสดงหรือซ่อนรหัสผ่าน"
+                  class="absolute inset-y-0 right-2.5 px-2 flex items-center text-slate-400 hover:text-[#14532D] transition cursor-pointer"
+                >
+                  <svg id="eyeOpenIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg id="eyeClosedIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                    <line x1="2" x2="22" y1="2" y2="22" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none font-thai">
+                <input
+                  type="checkbox"
+                  id="rememberMe"
+                  checked
+                  class="w-4 h-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D] cursor-pointer"
+                />
+                <span>จดจำการเข้าสู่ระบบ</span>
+              </label>
+
+              <button
+                type="button"
+                id="demoFillBtn"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F0FDF4] text-[#14532D] border border-[#DCFCE7] hover:bg-[#DCFCE7] transition cursor-pointer font-thai"
+              >
+                <span>✨</span>
+                <span>กรอกข้อมูลแอดมินตัวอย่าง</span>
+              </button>
+            </div>
+
+            <div id="loginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium font-thai"></div>
+
+            <button
+              type="submit"
+              id="loginSubmitBtn"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#14532D] via-[#166534] to-[#15803D] hover:brightness-105 text-white font-semibold text-sm shadow-md shadow-green-900/20 active:scale-[0.99] transition cursor-pointer font-thai"
+            >
+              <svg id="loginSpinner" class="w-4 h-4 animate-spin hidden" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+              <span id="loginBtnText">เข้าสู่ระบบแดชบอร์ด</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       หน้าแดชบอร์ดแอดมิน Plant Cloud (Admin Dashboard)
+       ===================================================================== -->
+  <div id="dashboardView" class="hidden min-h-screen">
+
+    <!-- แถบนำทางด้านบน -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-green-900/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-[#166534] to-[#15803D] flex items-center justify-center shadow-md shadow-green-900/15 shrink-0">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22v-7" />
+              <path d="M12 15c0-4.5-3.5-8-8-8 0 4.5 3.5 8 8 8z" fill="currentColor" fill-opacity="0.2" />
+              <path d="M12 12c0-4 3.5-7.5 8-7.5 0 4-3.5 7.5-8 7.5z" fill="currentColor" fill-opacity="0.2" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Plant Cloud</span>
+              <span id="loggedAdminBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F0FDF4] text-[#14532D] border border-[#DCFCE7]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>
+                <span id="loggedAdminLabel">ผู้ดูแลระบบ</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 truncate font-thai">ระบบทะเบียนพรรณไม้</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="resetSampleBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-green-300 hover:bg-[#F0FDF4] hover:text-[#14532D] transition cursor-pointer font-thai"
+          >
+            <svg class="w-4 h-4 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>รีเซ็ตข้อมูลตัวอย่าง</span>
+          </button>
+
+          <button
+            id="logoutBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer font-thai"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+            <span>ออกจากระบบ</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- เนื้อหาหลักของหน้าแดชบอร์ด -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-7">
+
+      <!-- ส่วนหัว -->
+      <section class="text-center max-w-2xl mx-auto space-y-1.5">
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 font-thai">
+          ทะเบียนพรรณไม้ <span class="align-middle">🌿</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 font-thai">
+          รวบรวมและจัดการข้อมูลพรรณไม้ของคุณไว้ในที่เดียว
+        </p>
+      </section>
+
+      <!-- การ์ดสถิติ 3 ใบ -->
+      <section aria-label="สถิติภาพรวม" class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-green-900/10 shadow-soft flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500 font-thai">พรรณไม้ทั้งหมด</p>
+            <p id="statTotalPlants" class="text-3xl sm:text-4xl font-bold text-[#14532D] mt-1.5 tabular-nums">16</p>
+          </div>
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] flex items-center justify-center text-[#15803D] shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22v-7" />
+              <path d="M7 15h10l-5-9-5 9z" fill="currentColor" fill-opacity="0.14" />
+              <path d="M5 19h14" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-green-900/10 shadow-soft flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500 font-thai">สถานที่ปลูก</p>
+            <p id="statLocations" class="text-3xl sm:text-4xl font-bold text-[#166534] mt-1.5 tabular-nums">6</p>
+          </div>
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] flex items-center justify-center text-[#166534] shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" fill="currentColor" fill-opacity="0.12" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-green-900/10 shadow-soft flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500 font-thai">รูปภาพพรรณไม้</p>
+            <p id="statImages" class="text-3xl sm:text-4xl font-bold text-[#15803D] mt-1.5 tabular-nums">12</p>
+          </div>
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] flex items-center justify-center text-[#15803D] shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="3" fill="currentColor" fill-opacity="0.1" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- แผนที่สถานศึกษา (ตำแหน่งลูกศรสีแดง) -->
+      <section aria-label="แผนที่สถานศึกษา" class="bg-white rounded-2xl border border-green-900/10 shadow-soft overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-sm font-semibold text-slate-800 font-thai">
+            <span>📍</span>
+            <span>แผนที่พื้นที่สำรวจพรรณไม้ — วิทยาลัยอาชีวศึกษาแพร่</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <a
+              href="https://www.google.com/maps/place/วิทยาลัยอาชีวศึกษาแพร่/@18.1335701,100.1443416,17z"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-medium text-[#15803D] hover:text-[#14532D] underline underline-offset-2 font-thai"
+            >
+              เปิดใน Google Maps
+            </a>
+            <button
+              type="button"
+              id="toggleMapBtn"
+              class="px-3 py-1 rounded-lg text-xs font-medium bg-[#F0FDF4] text-[#14532D] border border-[#DCFCE7] hover:bg-[#DCFCE7] transition cursor-pointer font-thai"
+            >
+              ซ่อนแผนที่
+            </button>
+          </div>
+        </div>
+        <div id="mapBody" class="w-full h-[260px] sm:h-[320px] bg-slate-100">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3604.0500838997377!2d100.1443415749531!3d18.133570082886845!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30d8c24039a411a1%3A0xcedc10f3787e7414!2z4Lin4Li04LiX4Lii4Liy4Lil4Lix4Lii4Lit4Liy4LiK4Li14Lin4Lio4Li24LiB4Lip4Liy4LmB4Lie4Lij4LmI!5e1!3m2!1sth!2sth!4v1797924515532!5m2!1sth!2sth"
+            class="w-full h-full border-0"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="แผนที่วิทยาลัยอาชีวศึกษาแพร่"
+          ></iframe>
+        </div>
+      </section>
+
+      <!-- พื้นที่ทำงานหลักแบบ 2 คอลัมน์ -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- ซ้าย: ฟอร์ม + เพิ่มพรรณไม้ -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 border border-green-900/10 shadow-soft lg:sticky lg:top-24">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <h2 id="formHeading" class="text-lg font-bold text-slate-900 flex items-center gap-2 font-thai">
+              <span class="w-7 h-7 rounded-lg bg-[#DCFCE7] text-[#14532D] inline-flex items-center justify-center text-base font-bold">+</span>
+              <span>เพิ่มพรรณไม้</span>
+            </h2>
+            <span id="editModeBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 font-thai">
+              กำลังแก้ไข
+            </span>
+          </div>
+
+          <form id="plantForm" class="space-y-4" novalidate>
+            <input type="hidden" id="editingId" value="" />
+
+            <div>
+              <label for="plantCode" class="block text-sm font-medium text-slate-700 mb-1.5 font-thai">
+                รหัสพรรณไม้ <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="plantCode"
+                name="plantCode"
+                required
+                placeholder="เช่น P017"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FAF8] text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+              />
+            </div>
+
+            <div>
+              <label for="plantName" class="block text-sm font-medium text-slate-700 mb-1.5 font-thai">
+                ชื่อพรรณไม้ <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="plantName"
+                name="plantName"
+                required
+                placeholder="เช่น ยางนา"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FAF8] text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+              />
+            </div>
+
+            <div>
+              <label for="plantLocation" class="block text-sm font-medium text-slate-700 mb-1.5 font-thai">
+                สถานที่ปลูก <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="plantLocation"
+                name="plantLocation"
+                list="locationSuggestions"
+                required
+                placeholder="เช่น สวนเฉลิมพระเกียรติ"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FAF8] text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+              />
+              <datalist id="locationSuggestions"></datalist>
+            </div>
+
+            <div>
+              <label for="scientificName" class="block text-sm font-medium text-slate-700 mb-1.5 font-thai">
+                ชื่อวิทยาศาสตร์ / หมายเหตุเพิ่มเติม
+              </label>
+              <input
+                type="text"
+                id="scientificName"
+                name="scientificName"
+                placeholder="เช่น Dipterocarpus alatus หรือหมายเหตุการดูแล"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7FAF8] text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="plantImageUrl" class="block text-sm font-medium text-slate-700 font-thai">
+                  รูปภาพพรรณไม้
+                </label>
+                <button
+                  type="button"
+                  id="clearImageBtn"
+                  class="text-xs text-slate-500 hover:text-rose-600 transition cursor-pointer font-thai"
+                >
+                  ลบรูปภาพ
+                </button>
+              </div>
+
+              <div id="imagePresets" class="grid grid-cols-4 gap-2 mb-2.5"></div>
+
+              <input
+                type="url"
+                id="plantImageUrl"
+                name="plantImageUrl"
+                placeholder="วางลิงก์ URL รูปภาพ (https://...)"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F7FAF8] text-slate-800 placeholder-slate-400 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+              />
+
+              <div class="mt-2.5 rounded-xl border border-dashed border-green-300 bg-[#F0FDF4]/70 p-2 flex items-center gap-3">
+                <img
+                  id="imagePreview"
+                  src=""
+                  alt="ตัวอย่างรูปภาพพรรณไม้"
+                  class="w-14 h-14 rounded-lg object-cover bg-white border border-slate-200 shrink-0 hidden"
+                  onerror="handlePreviewError(this)"
+                />
+                <div id="imagePreviewPlaceholder" class="w-14 h-14 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <circle cx="9" cy="9" r="2" />
+                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p id="imagePreviewStatus" class="text-xs font-medium text-slate-700 truncate font-thai">เลือกรูปภาพสำเร็จรูปหรือใส่ URL</p>
+                  <p class="text-[11px] text-slate-400 truncate font-thai">รองรับภาพพรีเซ็ตและลิงก์รูปภาพ</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="formError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium font-thai"></div>
+
+            <div class="pt-1 flex items-center gap-2">
+              <button
+                id="submitPlantBtn"
+                type="submit"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#14532D] to-[#15803D] hover:brightness-105 text-white font-semibold text-sm shadow-md shadow-green-900/15 transition cursor-pointer font-thai"
+              >
+                <span id="submitBtnText">บันทึกพรรณไม้</span>
+              </button>
+
+              <button
+                id="cancelEditBtn"
+                type="button"
+                class="px-3.5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium text-xs sm:text-sm transition cursor-pointer font-thai"
+              >
+                ล้างฟอร์ม
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ขวา: 🌳 รายการพรรณไม้ -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-6 border border-green-900/10 shadow-soft space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl" aria-hidden="true">🌳</span>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900 font-thai">รายการพรรณไม้</h2>
+                <p id="resultSummary" class="text-xs text-slate-500 font-thai">แสดงทั้งหมด 16 รายการ</p>
+              </div>
+            </div>
+
+            <div class="relative w-full sm:w-72">
+              <span class="absolute inset-y-0 left-3 flex items-center text-[#15803D] pointer-events-none">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search ค้นหาชื่อ, รหัส, สถานที่ปลูก..."
+                class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 bg-[#F7FAF8] text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-600/25 focus:border-[#15803D] transition"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                aria-label="ล้างคำค้นหา"
+                class="hidden absolute inset-y-0 right-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="locationFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="กรองตามสถานที่ปลูก"></div>
+          <div id="plantsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+
+          <div id="emptyState" class="hidden text-center py-14 px-4 rounded-2xl bg-[#F7FAF8] border border-dashed border-green-200">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-white border border-green-100 flex items-center justify-center text-2xl mb-3">
+              🌱
+            </div>
+            <h3 class="text-base font-semibold text-slate-800 font-thai">ไม่พบรายการพรรณไม้ที่ตรงกับเงื่อนไข</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 font-thai">ลองเปลี่ยนคำค้นหาหรือเลือกสถานที่ปลูกอื่น</p>
+            <button
+              id="resetFilterBtn"
+              type="button"
+              class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-[#15803D] text-white hover:bg-[#14532D] transition cursor-pointer font-thai"
+            >
+              ล้างตัวกรองทั้งหมด
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       โมดอลยืนยันการลบพรรณไม้
+       ===================================================================== -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-fade-up">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 font-thai">ยืนยันการลบพรรณไม้</h3>
+      <p id="deleteModalMessage" class="text-sm text-slate-600 mt-1.5 font-thai">
+        คุณต้องการลบรายการพรรณไม้นี้ออกจากระบบใช่หรือไม่?
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button
+          id="cancelDeleteBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer font-thai"
+        >
+          ยกเลิก
+        </button>
+        <button
+          id="confirmDeleteBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer font-thai"
+        >
+          ลบรายการ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือนสถานะ -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      plants: 'plant_cloud_admin_plants_v1',
+      session: 'plant_cloud_admin_session_v1'
+    };
+
+    const DEMO_ADMIN = {
+      usernames: ['admin', 'admin@plantcloud.th'],
+      password: 'Plant@2026',
+      displayName: 'Admin (Plant Cloud)'
+    };
+
+    const IMAGE_PRESETS = [
+      { label: 'ยางนา', url: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80' },
+      { label: 'ไม้ใบ', url: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=800&q=80' },
+      { label: 'สวนร่มรื่น', url: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=80' },
+      { label: 'ไม้ดอก', url: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=800&q=80' }
+    ];
+
+    const SAMPLE_PLANTS = [
+      { id: '1', code: 'P001', name: 'ยางนา', location: 'สวนเฉลิมพระเกียรติ', scientificName: 'Dipterocarpus alatus', imageUrl: IMAGE_PRESETS[0].url },
+      { id: '2', code: 'P002', name: 'สักทอง', location: 'สวนเฉลิมพระเกียรติ', scientificName: 'Tectona grandis', imageUrl: IMAGE_PRESETS[2].url },
+      { id: '3', code: 'P003', name: 'พะยูง', location: 'โซนป่าอนุรักษ์', scientificName: 'Dalbergia cochinchinensis', imageUrl: IMAGE_PRESETS[0].url },
+      { id: '4', code: 'P004', name: 'ประดู่ป่า', location: 'โซนป่าอนุรักษ์', scientificName: 'Pterocarpus macrocarpus', imageUrl: IMAGE_PRESETS[1].url },
+      { id: '5', code: 'P005', name: 'ทองอุไร', location: 'ลานหน้าอาคาร', scientificName: 'Tecoma stans', imageUrl: IMAGE_PRESETS[3].url },
+      { id: '6', code: 'P006', name: 'อินทนิลน้ำ', location: 'ลานหน้าอาคาร', scientificName: 'Lagerstroemia speciosa', imageUrl: IMAGE_PRESETS[3].url },
+      { id: '7', code: 'P007', name: 'มอนสเตอร่า', location: 'เรือนเพาะชำ', scientificName: 'Monstera deliciosa', imageUrl: IMAGE_PRESETS[1].url },
+      { id: '8', code: 'P008', name: 'กวักมรกต', location: 'เรือนเพาะชำ', scientificName: 'Zamioculcas zamiifolia', imageUrl: IMAGE_PRESETS[1].url },
+      { id: '9', code: 'P009', name: 'จำปีสิรินธร', location: 'สวนสมุนไพร', scientificName: 'Magnolia sirindhorniae', imageUrl: IMAGE_PRESETS[3].url },
+      { id: '10', code: 'P010', name: 'ฟ้าทะลายโจร', location: 'สวนสมุนไพร', scientificName: 'Andrographis paniculata', imageUrl: IMAGE_PRESETS[2].url },
+      { id: '11', code: 'P011', name: 'ไผ่ซางหม่น', location: 'ริมลำธาร', scientificName: 'Dendrocalamus sericeus', imageUrl: IMAGE_PRESETS[2].url },
+      { id: '12', code: 'P012', name: 'บัวหลวง', location: 'ริมลำธาร', scientificName: 'Nelumbo nucifera', imageUrl: IMAGE_PRESETS[3].url },
+      { id: '13', code: 'P013', name: 'มะค่าโมง', location: 'โซนป่าอนุรักษ์', scientificName: 'Afzelia xylocarpa', imageUrl: '' },
+      { id: '14', code: 'P014', name: 'ตะเคียนทอง', location: 'สวนเฉลิมพระเกียรติ', scientificName: 'Hopea odorata', imageUrl: '' },
+      { id: '15', code: 'P015', name: 'ข่อย', location: 'สวนสมุนไพร', scientificName: 'Streblus asper', imageUrl: '' },
+      { id: '16', code: 'P016', name: 'เฟิร์นข้าหลวง', location: 'เรือนเพาะชำ', scientificName: 'Asplenium nidus', imageUrl: '' }
+    ];
+
+    let plants = loadPlants();
+    let activeLocation = 'ALL';
+    let searchQuery = '';
+    let pendingDeleteId = null;
+
+    const loginView = document.getElementById('loginView');
+    const dashboardView = document.getElementById('dashboardView');
+    const loginForm = document.getElementById('loginForm');
+    const loginIdentifier = document.getElementById('loginIdentifier');
+    const loginPassword = document.getElementById('loginPassword');
+    const rememberMe = document.getElementById('rememberMe');
+    const loginError = document.getElementById('loginError');
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+    const loginSpinner = document.getElementById('loginSpinner');
+    const loginBtnText = document.getElementById('loginBtnText');
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const eyeOpenIcon = document.getElementById('eyeOpenIcon');
+    const eyeClosedIcon = document.getElementById('eyeClosedIcon');
+    const demoFillBtn = document.getElementById('demoFillBtn');
+
+    const loggedAdminLabel = document.getElementById('loggedAdminLabel');
+    const resetSampleBtn = document.getElementById('resetSampleBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const toggleMapBtn = document.getElementById('toggleMapBtn');
+    const mapBody = document.getElementById('mapBody');
+
+    const statTotalPlants = document.getElementById('statTotalPlants');
+    const statLocations = document.getElementById('statLocations');
+    const statImages = document.getElementById('statImages');
+
+    const plantForm = document.getElementById('plantForm');
+    const editingId = document.getElementById('editingId');
+    const formHeading = document.getElementById('formHeading');
+    const editModeBadge = document.getElementById('editModeBadge');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const formError = document.getElementById('formError');
+
+    const plantCode = document.getElementById('plantCode');
+    const plantName = document.getElementById('plantName');
+    const plantLocation = document.getElementById('plantLocation');
+    const scientificName = document.getElementById('scientificName');
+    const plantImageUrl = document.getElementById('plantImageUrl');
+    const imagePresetsContainer = document.getElementById('imagePresets');
+    const clearImageBtn = document.getElementById('clearImageBtn');
+    const imagePreview = document.getElementById('imagePreview');
+    const imagePreviewPlaceholder = document.getElementById('imagePreviewPlaceholder');
+    const imagePreviewStatus = document.getElementById('imagePreviewStatus');
+    const locationSuggestions = document.getElementById('locationSuggestions');
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const locationFilters = document.getElementById('locationFilters');
+    const plantsGrid = document.getElementById('plantsGrid');
+    const emptyState = document.getElementById('emptyState');
+    const resetFilterBtn = document.getElementById('resetFilterBtn');
+    const resultSummary = document.getElementById('resultSummary');
+
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteModalMessage = document.getElementById('deleteModalMessage');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    const toastContainer = document.getElementById('toastContainer');
+
+    function escapeHtml(value = '') {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function cloneSamplePlants() {
+      return JSON.parse(JSON.stringify(SAMPLE_PLANTS));
+    }
+
+    function loadPlants() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.plants);
+        if (!raw) return cloneSamplePlants();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : cloneSamplePlants();
+      } catch {
+        return cloneSamplePlants();
+      }
+    }
+
+    function savePlants() {
+      localStorage.setItem(STORAGE_KEYS.plants, JSON.stringify(plants));
+    }
+
+    function getSession() {
+      try {
+        const localSession = localStorage.getItem(STORAGE_KEYS.session);
+        if (localSession) return JSON.parse(localSession);
+        const sessionStorageData = sessionStorage.getItem(STORAGE_KEYS.session);
+        return sessionStorageData ? JSON.parse(sessionStorageData) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function setSession(payload, persistent) {
+      const serialized = JSON.stringify(payload);
+      localStorage.removeItem(STORAGE_KEYS.session);
+      sessionStorage.removeItem(STORAGE_KEYS.session);
+      if (persistent) {
+        localStorage.setItem(STORAGE_KEYS.session, serialized);
+      } else {
+        sessionStorage.setItem(STORAGE_KEYS.session, serialized);
+      }
+    }
+
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+      sessionStorage.removeItem(STORAGE_KEYS.session);
+    }
+
+    function showToast(message, type = 'success') {
+      const styles = {
+        success: 'bg-[#14532D] text-white border-emerald-500/40',
+        error: 'bg-rose-600 text-white border-rose-400/40',
+        info: 'bg-slate-800 text-white border-slate-600/40'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium font-thai animate-fade-up ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2600);
+    }
+
+    function showDashboard(session) {
+      loggedAdminLabel.textContent = session?.displayName || DEMO_ADMIN.displayName;
+      loginView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+      renderImagePresets();
+      renderDashboard();
+    }
+
+    function showLogin() {
+      dashboardView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      loginError.classList.add('hidden');
+      loginPassword.value = '';
+    }
+
+    toggleMapBtn.addEventListener('click', () => {
+      const isHidden = mapBody.classList.toggle('hidden');
+      toggleMapBtn.textContent = isHidden ? 'แสดงแผนที่' : 'ซ่อนแผนที่';
+    });
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isHidden = loginPassword.type === 'password';
+      loginPassword.type = isHidden ? 'text' : 'password';
+      eyeOpenIcon.classList.toggle('hidden', !isHidden);
+      eyeClosedIcon.classList.toggle('hidden', isHidden);
+    });
+
+    demoFillBtn.addEventListener('click', () => {
+      loginIdentifier.value = 'admin@plantcloud.th';
+      loginPassword.value = DEMO_ADMIN.password;
+      loginError.classList.add('hidden');
+      showToast('กรอกข้อมูลแอดมินตัวอย่างเรียบร้อยแล้ว', 'info');
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idValue = loginIdentifier.value.trim().toLowerCase();
+      const pwValue = loginPassword.value;
+
+      if (!idValue || !pwValue) {
+        loginError.textContent = 'กรุณากรอกอีเมลหรือชื่อผู้ใช้งาน และรหัสผ่านให้ครบถ้วน';
+        loginError.classList.remove('hidden');
+        return;
+      }
+
+      if (!DEMO_ADMIN.usernames.includes(idValue) || pwValue !== DEMO_ADMIN.password) {
+        loginError.textContent = 'ข้อมูลเข้าสู่ระบบแอดมินไม่ถูกต้อง ลองใช้ปุ่ม "กรอกข้อมูลแอดมินตัวอย่าง"';
+        loginError.classList.remove('hidden');
+        return;
+      }
+
+      loginError.classList.add('hidden');
+      loginSubmitBtn.disabled = true;
+      loginSpinner.classList.remove('hidden');
+      loginBtnText.textContent = 'กำลังเข้าสู่ระบบ...';
+
+      setTimeout(() => {
+        const sessionData = {
+          displayName: DEMO_ADMIN.displayName,
+          identifier: loginIdentifier.value.trim(),
+          loggedInAt: new Date().toISOString()
+        };
+        setSession(sessionData, rememberMe.checked);
+        loginSubmitBtn.disabled = false;
+        loginSpinner.classList.add('hidden');
+        loginBtnText.textContent = 'เข้าสู่ระบบแดชบอร์ด';
+        showDashboard(sessionData);
+        showToast('ยินดีต้อนรับสู่ Plant Cloud Admin Portal', 'success');
+      }, 350);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      clearSession();
+      resetForm();
+      showLogin();
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+    });
+
+    resetSampleBtn.addEventListener('click', () => {
+      plants = cloneSamplePlants();
+      savePlants();
+      activeLocation = 'ALL';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      resetForm();
+      renderDashboard();
+      showToast('รีเซ็ตข้อมูลตัวอย่าง 16 รายการเรียบร้อยแล้ว', 'success');
+    });
+
+    function renderDashboard() {
+      updateStats();
+      renderLocationFilters();
+      renderLocationSuggestions();
+      renderPlantsGrid();
+    }
+
+    function updateStats() {
+      const uniqueLocations = new Set(plants.map((p) => p.location.trim()).filter(Boolean));
+      const imageCount = plants.filter((p) => p.imageUrl && p.imageUrl.trim() !== '').length;
+
+      statTotalPlants.textContent = plants.length;
+      statLocations.textContent = uniqueLocations.size;
+      statImages.textContent = imageCount;
+    }
+
+    function renderLocationSuggestions() {
+      const locations = [...new Set(plants.map((p) => p.location.trim()).filter(Boolean))];
+      locationSuggestions.innerHTML = locations
+        .map((loc) => `<option value="${escapeHtml(loc)}"></option>`)
+        .join('');
+    }
+
+    function renderLocationFilters() {
+      const locations = [...new Set(plants.map((p) => p.location.trim()).filter(Boolean))];
+      const pills = [
+        { key: 'ALL', label: `ทั้งหมด (${plants.length})` },
+        ...locations.map((loc) => ({
+          key: loc,
+          label: `${loc} (${plants.filter((p) => p.location.trim() === loc).length})`
+        }))
+      ];
+
+      locationFilters.innerHTML = pills
+        .map((pill) => {
+          const isActive = activeLocation === pill.key;
+          const classes = isActive
+            ? 'bg-[#14532D] text-white border-[#14532D] shadow-sm'
+            : 'bg-[#F7FAF8] text-slate-700 border-slate-200 hover:border-green-300 hover:bg-[#F0FDF4]';
+          return `
+            <button
+              type="button"
+              data-location="${escapeHtml(pill.key)}"
+              class="location-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer font-thai ${classes}"
+            >
+              ${escapeHtml(pill.label)}
+            </button>
+          `;
+        })
+        .join('');
+
+      locationFilters.querySelectorAll('.location-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeLocation = btn.dataset.location;
+          renderLocationFilters();
+          renderPlantsGrid();
+        });
+      });
+    }
+
+    function renderPlantsGrid() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = plants.filter((plant) => {
+        const matchLoc = activeLocation === 'ALL' || plant.location.trim() === activeLocation;
+        const matchQuery =
+          !q ||
+          plant.code.toLowerCase().includes(q) ||
+          plant.name.toLowerCase().includes(q) ||
+          plant.location.toLowerCase().includes(q) ||
+          (plant.scientificName || '').toLowerCase().includes(q);
+        return matchLoc && matchQuery;
+      });
+
+      resultSummary.textContent = `แสดง ${filtered.length} จาก ${plants.length} รายการ`;
+
+      if (filtered.length === 0) {
+        plantsGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      plantsGrid.innerHTML = filtered
+        .map((plant) => {
+          const hasImage = Boolean(plant.imageUrl && plant.imageUrl.trim());
+          const mediaHtml = hasImage
+            ? `<img
+                 src="${escapeHtml(plant.imageUrl)}"
+                 alt="${escapeHtml(plant.name)}"
+                 class="plant-img w-full h-full object-cover"
+                 onerror="this.closest('.card-media').innerHTML = renderFallbackMedia()"
+               />`
+            : renderFallbackMedia();
+
+          return `
+            <article class="plant-card bg-white rounded-2xl border border-green-900/10 overflow-hidden flex flex-col">
+              <div class="card-media relative h-40 bg-[#F0FDF4] overflow-hidden border-b border-slate-100">
+                ${mediaHtml}
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/95 text-[#14532D] border border-green-900/10 shadow-xs">
+                  ${escapeHtml(plant.code)}
+                </span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div class="space-y-1">
+                  <h3 class="text-base font-bold text-slate-900 font-thai leading-snug">${escapeHtml(plant.name)}</h3>
+                  ${plant.scientificName ? `<p class="text-xs italic text-slate-500 truncate">${escapeHtml(plant.scientificName)}</p>` : ''}
+                  <p class="text-xs text-[#166534] font-medium flex items-center gap-1 pt-0.5 font-thai">
+                    <span>📍</span>
+                    <span class="truncate">${escapeHtml(plant.location)}</span>
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onclick="startEditPlant('${escapeHtml(plant.id)}')"
+                    class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium bg-[#F0FDF4] text-[#14532D] hover:bg-[#DCFCE7] transition cursor-pointer font-thai"
+                  >
+                    แก้ไข
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openDeleteModal('${escapeHtml(plant.id)}')"
+                    class="py-1.5 px-3 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer font-thai"
+                  >
+                    ลบ
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderFallbackMedia() {
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-center text-emerald-700/70 gap-1">
+          <span class="text-3xl">🌿</span>
+          <span class="text-[11px] font-medium font-thai">ไม่มีรูปภาพ</span>
+        </div>
+      `;
+    }
+
+    function renderImagePresets() {
+      imagePresetsContainer.innerHTML = IMAGE_PRESETS.map(
+        (preset) => `
+          <button
+            type="button"
+            title="${escapeHtml(preset.label)}"
+            onclick="selectPresetImage('${escapeHtml(preset.url)}', '${escapeHtml(preset.label)}')"
+            class="group relative h-12 rounded-lg overflow-hidden border border-slate-200 hover:border-[#15803D] transition cursor-pointer"
+          >
+            <img src="${escapeHtml(preset.url)}" alt="${escapeHtml(preset.label)}" class="w-full h-full object-cover" />
+          </button>
+        `
+      ).join('');
+    }
+
+    window.selectPresetImage = function (url, label) {
+      plantImageUrl.value = url;
+      updateImagePreview(url, `เลือกพรีเซ็ต: ${label}`);
+    };
+
+    window.handlePreviewError = function (img) {
+      img.classList.add('hidden');
+      imagePreviewPlaceholder.classList.remove('hidden');
+      imagePreviewStatus.textContent = 'ไม่สามารถโหลดรูปภาพจากลิงก์นี้ได้';
+    };
+
+    function updateImagePreview(url, customStatus) {
+      const trimmed = (url || '').trim();
+      if (!trimmed) {
+        imagePreview.src = '';
+        imagePreview.classList.add('hidden');
+        imagePreviewPlaceholder.classList.remove('hidden');
+        imagePreviewStatus.textContent = 'เลือกรูปภาพสำเร็จรูปหรือใส่ URL';
+        return;
+      }
+      imagePreview.src = trimmed;
+      imagePreview.classList.remove('hidden');
+      imagePreviewPlaceholder.classList.add('hidden');
+      imagePreviewStatus.textContent = customStatus || 'แสดงตัวอย่างรูปภาพพรรณไม้';
+    }
+
+    plantImageUrl.addEventListener('input', (e) => updateImagePreview(e.target.value));
+    clearImageBtn.addEventListener('click', () => {
+      plantImageUrl.value = '';
+      updateImagePreview('');
+    });
+
+    function resetForm() {
+      editingId.value = '';
+      plantForm.reset();
+      formError.classList.add('hidden');
+      editModeBadge.classList.add('hidden');
+      formHeading.innerHTML = `
+        <span class="w-7 h-7 rounded-lg bg-[#DCFCE7] text-[#14532D] inline-flex items-center justify-center text-base font-bold">+</span>
+        <span>เพิ่มพรรณไม้</span>
+      `;
+      submitBtnText.textContent = 'บันทึกพรรณไม้';
+      updateImagePreview('');
+    }
+
+    window.startEditPlant = function (id) {
+      const target = plants.find((p) => p.id === id);
+      if (!target) return;
+
+      editingId.value = target.id;
+      plantCode.value = target.code;
+      plantName.value = target.name;
+      plantLocation.value = target.location;
+      scientificName.value = target.scientificName || '';
+      plantImageUrl.value = target.imageUrl || '';
+      updateImagePreview(target.imageUrl || '', 'กำลังแก้ไขรูปภาพพรรณไม้');
+
+      formError.classList.add('hidden');
+      editModeBadge.classList.remove('hidden');
+      formHeading.innerHTML = `
+        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 inline-flex items-center justify-center text-sm font-bold">✎</span>
+        <span>แก้ไขพรรณไม้</span>
+      `;
+      submitBtnText.textContent = 'อัปเดตข้อมูลพรรณไม้';
+      plantForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    plantForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = plantCode.value.trim();
+      const name = plantName.value.trim();
+      const location = plantLocation.value.trim();
+      const sci = scientificName.value.trim();
+      const imgUrl = plantImageUrl.value.trim();
+
+      if (!code || !name || !location) {
+        formError.textContent = 'กรุณากรอกรหัสพรรณไม้ ชื่อพรรณไม้ และสถานที่ปลูกให้ครบถ้วน';
+        formError.classList.remove('hidden');
+        return;
+      }
+
+      formError.classList.add('hidden');
+
+      if (editingId.value) {
+        plants = plants.map((p) =>
+          p.id === editingId.value
+            ? { ...p, code, name, location, scientificName: sci, imageUrl: imgUrl }
+            : p
+        );
+        savePlants();
+        resetForm();
+        renderDashboard();
+        showToast(`อัปเดตข้อมูล "${name}" เรียบร้อยแล้ว`, 'success');
+      } else {
+        plants.unshift({
+          id: String(Date.now()),
+          code,
+          name,
+          location,
+          scientificName: sci,
+          imageUrl: imgUrl
+        });
+        savePlants();
+        resetForm();
+        renderDashboard();
+        showToast(`เพิ่มพรรณไม้ "${name}" เรียบร้อยแล้ว`, 'success');
+      }
+    });
+
+    cancelEditBtn.addEventListener('click', resetForm);
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery.trim());
+      renderPlantsGrid();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderPlantsGrid();
+    });
+
+    resetFilterBtn.addEventListener('click', () => {
+      activeLocation = 'ALL';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderLocationFilters();
+      renderPlantsGrid();
+    });
+
+    window.openDeleteModal = function (id) {
+      const target = plants.find((p) => p.id === id);
+      if (!target) return;
+      pendingDeleteId = id;
+      deleteModalMessage.textContent = `คุณต้องการลบ "${target.name}" (${target.code}) ออกจากระบบใช่หรือไม่?`;
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    };
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+
+    cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+
+    confirmDeleteBtn.addEventListener('click', () => {
+      if (!pendingDeleteId) return;
+      const target = plants.find((p) => p.id === pendingDeleteId);
+      plants = plants.filter((p) => p.id !== pendingDeleteId);
+      if (editingId.value === pendingDeleteId) resetForm();
+      savePlants();
+      closeDeleteModal();
+      renderDashboard();
+      showToast(`ลบ "${target?.name || 'พรรณไม้'}" เรียบร้อยแล้ว`, 'success');
+    });
+
+    const existingSession = getSession();
+    if (existingSession) {
+      showDashboard(existingSession);
+    } else {
+      showLogin();
+    }
+  </script>
+</body>
+</html>
